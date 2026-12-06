@@ -22,9 +22,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
 # Pins. Tags move rarely, but a commit does not: the script checks the commit each tag resolves to (for an annotated
-# tag, the commit it points at, not the tag object).
-LEPTONICA_TAG=1.87.0
-LEPTONICA_COMMIT=13275a278eb55b5746e33f95fbf5a2c8f604b3ab
+# tag, the commit it points at, not the tag object). A component without a tag (LEPTONICA_TAG empty) is fetched by its
+# commit alone. Leptonica is pinned to a master commit because 1.87.0, its latest release, is affected by
+# CVE-2026-137063, which the daily vulnerability scan reports; go back to a tag once a release has the fix.
+LEPTONICA_TAG=
+LEPTONICA_COMMIT=394415343206749f225dcb9c4aee629cb99d21d1
+LEPTONICA_VERSION=1.87.0+394415343206
 TESSERACT_TAG=5.5.4
 TESSERACT_COMMIT=7e548e6eff172f38f97664afe7f7ce40db36c8d6
 
@@ -65,15 +68,21 @@ work=$out/work-$rid
 if [ "$clean" = 1 ]; then rm -rf "$out" "$src"; fi
 mkdir -p "$src" "$out/$rid" "$out/tessdata" "$work"
 
-clone() { # name url tag commit
+clone() { # name url tag commit (an empty tag fetches the commit itself)
   local dir=$src/$1
   if [ ! -d "$dir/.git" ]; then
-    git clone --quiet --depth 1 --branch "$3" "$2" "$dir"
+    if [ -n "$3" ]; then
+      git clone --quiet --depth 1 --branch "$3" "$2" "$dir"
+    else
+      git init --quiet "$dir"
+      git -C "$dir" fetch --quiet --depth 1 "$2" "$4"
+      git -C "$dir" checkout --quiet --detach FETCH_HEAD
+    fi
   fi
   local actual
   actual=$(git -C "$dir" rev-parse HEAD)
   if [ "$actual" != "$4" ]; then
-    echo "$1 $3 is at $actual, expected $4: refusing to build" >&2
+    echo "$1 ${3:-checkout} is at $actual, expected $4: refusing to build" >&2
     exit 1
   fi
 }
@@ -141,5 +150,5 @@ fetch "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/$TESSDATA_B
 # tessdata_best has no orientation model of its own; without osd, Tesseract cannot turn upside-down pages.
 cp "$out/tessdata/osd.traineddata" "$out/tessdata-best/osd.traineddata"
 
-echo "built $out/$rid/libtesseract.$ext (Tesseract $TESSERACT_TAG, Leptonica $LEPTONICA_TAG)"
+echo "built $out/$rid/libtesseract.$ext (Tesseract $TESSERACT_TAG, Leptonica $LEPTONICA_VERSION)"
 echo "fast models in $out/tessdata, best eng (with the fast osd) in $out/tessdata-best"

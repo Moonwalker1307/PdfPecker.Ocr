@@ -23,8 +23,9 @@ macOS; the comparison app is only run on Linux so far.
 
 ## What the script does
 
-1. Clones Leptonica `1.87.0` and Tesseract `5.5.4` with `git clone --depth 1 --branch <tag>`, then **checks the commit** each tag
-   resolves to against the pins at the top of the script and refuses to build on a mismatch.
+1. Clones Tesseract `5.5.4` with `git clone --depth 1 --branch <tag>` and fetches Leptonica by its pinned master commit (see below),
+   then **checks the commit** each checkout is at against the pins at the top of the script and refuses to build on a mismatch.
+   A source cache from an earlier pin fails that check; run the script with `--clean` after a pin changes.
 2. Builds Leptonica as a static, position independent library, Release `-O3`, **without any image codec** (no libpng, libjpeg,
    libtiff, zlib, giflib, webp or openjpeg): the comparison passes raw pixels to `TessBaseAPISetImage`, so Leptonica never reads
    a file. This keeps the result self-contained.
@@ -36,12 +37,17 @@ macOS; the comparison app is only run on Linux so far.
 
 | Pin | Value |
 | --- | --- |
-| Leptonica | tag `1.87.0`, commit `13275a278eb55b5746e33f95fbf5a2c8f604b3ab` |
+| Leptonica | master commit `394415343206749f225dcb9c4aee629cb99d21d1` (2026-12-06, after 1.87.0) |
 | Tesseract | tag `5.5.4`, commit `7e548e6eff172f38f97664afe7f7ce40db36c8d6` |
 | tessdata_fast | commit `87416418657359cb625c412a48b6e1d6d41c29bd` |
 | tessdata_best | commit `e12c65a915945e4c28e237a9b52bc4a8f39a0cec` (`eng` only) |
 
 The SHA-256 of each model is in the script (`FAST_FILES`, `BEST_ENG_SHA256`).
+
+Leptonica 1.87.0, its latest release, is affected by CVE-2026-137063 according to osv.dev, which the daily vulnerability
+scan checks against `sbom.cdx.json`, so Leptonica is pinned to a later master commit until a release carries the fix. The
+comparison results from 2026-11-09 were measured with 1.87.0; Leptonica is built without image codecs and only holds the
+pixels Tesseract is given, so the newer commit should not change the results, but they have not been measured again.
 
 ## OpenMP and threads
 
