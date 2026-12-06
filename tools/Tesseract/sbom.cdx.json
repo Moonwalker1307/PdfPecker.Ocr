@@ -22,11 +22,11 @@
     {
       "type": "library",
       "name": "leptonica",
-      "version": "1.87.0",
+      "version": "1.87.0+394415343206",
       "licenses": [{ "license": { "id": "BSD-2-Clause" } }],
-      "purl": "pkg:github/DanBloomberg/leptonica@1.87.0",
+      "purl": "pkg:github/DanBloomberg/leptonica@394415343206749f225dcb9c4aee629cb99d21d1",
       "externalReferences": [{ "type": "vcs", "url": "https://github.com/DanBloomberg/leptonica" }],
-      "properties": [{ "name": "git:commit", "value": "13275a278eb55b5746e33f95fbf5a2c8f604b3ab" }]
+      "properties": [{ "name": "git:commit", "value": "394415343206749f225dcb9c4aee629cb99d21d1" }]
     }
   ]
 }
