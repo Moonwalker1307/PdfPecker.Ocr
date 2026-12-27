@@ -10,6 +10,6 @@
   <PropertyGroup>
     <Version>1.26.0-dev</Version>
     <!-- The PdfPecker release the package builds against and depends on at least, and the package's own version. -->
-    <PdfPeckerVersion>1.26.0</PdfPeckerVersion>
+    <PdfPeckerVersion>1.26.1</PdfPeckerVersion>
   </PropertyGroup>
 </Project>
